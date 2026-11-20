@@ -14,6 +14,20 @@ return {
 		dependencies = {
 			"hrsh7th/cmp-buffer",
 			"hrsh7th/cmp-path",
+			"saadparwaiz1/cmp_luasnip",
+			{
+				"L3MON4D3/LuaSnip",
+				version = "v2.*",
+				dependencies = { "rafamadriz/friendly-snippets" }, -- preset snippets for latex, cpp, python, rst, ...
+				config = function()
+					local ls = require("luasnip")
+					require("luasnip.loaders.from_vscode").lazy_load() -- friendly-snippets
+					require("luasnip.loaders.from_lua").lazy_load({ paths = { vim.g.jvim_root .. "/snippets" } }) -- your own: <jvim repo>/snippets/<filetype>.lua
+					-- jump between a snippet's placeholders (Tab stays as cmp-confirm)
+					vim.keymap.set({ "i", "s" }, "<M-l>", function() if ls.jumpable(1) then ls.jump(1) end end, { desc = "Snippet: next placeholder" })
+					vim.keymap.set({ "i", "s" }, "<M-h>", function() if ls.jumpable(-1) then ls.jump(-1) end end, { desc = "Snippet: previous placeholder" })
+				end,
+			},
 		},
 		config = function()
 			local cmp = require("cmp")
@@ -39,16 +53,31 @@ return {
 				},
 				snippet = {
 					expand = function(args)
-						vim.snippet.expand(args.body) -- Uses Neovim's native snippet engine
+						require("luasnip").lsp_expand(args.body) -- LuaSnip handles LSP snippets too, so one set of jump keys for both
 					end,
 				},
 				mapping = cmp.mapping.preset.insert({
 					["<C-Tab>"] = cmp.mapping.complete(),
-					["<Tab>"] = cmp.mapping.confirm({ select = true }),
+					-- one key to "carry on": accept the menu if it's showing, else next snippet placeholder, else a normal Tab
+					["<Tab>"] = cmp.mapping(function(fallback)
+						local ls = require("luasnip")
+						if cmp.visible() then
+							cmp.confirm({ select = true })
+						elseif ls.locally_jumpable(1) then
+							ls.jump(1)
+						else
+							fallback()
+						end
+					end, { "i", "s" }),
+					["<S-Tab>"] = cmp.mapping(function(fallback)
+						local ls = require("luasnip")
+						if ls.locally_jumpable(-1) then ls.jump(-1) else fallback() end
+					end, { "i", "s" }),
 					["<C-q>"] = cmp.mapping.abort()
 				}),
 				sources = cmp.config.sources({
 					{ name = "nvim_lsp" },
+					{ name = "luasnip" },
 					{ name = "buffer" },
 					{ name = "path" },
 				}),
@@ -121,6 +150,7 @@ return {
 			vim.lsp.config('basedpyright', {
 				settings = {
 					basedpyright = {
+						disableOrganizeImports = true, -- ruff does import sorting
 						analysis = {
 							typeCheckingMode = "basic", -- drops default mode from 'all'/'recommended' down to sensible defaults
 							-- per-rule overrides must live in diagnosticSeverityOverrides (keys are case-sensitive)
@@ -135,6 +165,13 @@ return {
 				},
 			})
 			vim.lsp.enable('basedpyright')
+			-- python / ruff: formatting, linting & import sorting (basedpyright does types)
+			vim.lsp.config('ruff', {
+				on_attach = function(client)
+					client.server_capabilities.hoverProvider = false -- leave hover to basedpyright
+				end,
+			})
+			vim.lsp.enable('ruff')
 			-- Sphinx/rst
 			vim.lsp.config('esbonio', {
 				cmd = { vim.fn.stdpath('data') .. "/mason/bin/esbonio", "server" },

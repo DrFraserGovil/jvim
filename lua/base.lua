@@ -1,5 +1,6 @@
 require("remaps") 		-- move around basic vim keybindings to new keys
 require("keybindings")		-- add in new keybindings
+require("terminal")		-- get the terminal working properly
 require("functions/localopen")  -- open files relative to the current file 
 require("functions/safeedit")	-- opens a buffer after moving to a non-terminal window
 require("functions/todo")	-- streamline dinterface for todo
@@ -44,6 +45,18 @@ vim.opt.tabstop=4
 vim.opt.wrap = true
 vim.opt.breakindent = true
 vim.opt.linebreak = true
+
+-- spelling
+-- the jvim repo itself (~/.config/nvim only symlinks init.lua and lua/ into it), so the word list is version-controlled
+vim.g.jvim_root = vim.fn.fnamemodify(vim.uv.fs_realpath(vim.fn.stdpath("config") .. "/lua"), ":h")
+vim.opt.spelllang = "en_gb"
+vim.opt.spelloptions:append("camel") -- check camelCase/CamelCase words part by part
+vim.opt.spellfile = vim.g.jvim_root .. "/spell/en.utf-8.add" -- zg adds words here, zw marks them wrong
+vim.api.nvim_create_autocmd("FileType", {
+	desc = "Spellcheck prose filetypes (treesitter limits it to text/comments, not commands or maths)",
+	pattern = { "tex", "plaintex", "rst", "markdown", "text", "gitcommit", "cortex" },
+	callback = function() vim.opt_local.spell = true end,
+})
 
 -- softer autocomplete
 vim.opt.wildmenu = true

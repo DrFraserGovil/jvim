@@ -1,7 +1,8 @@
-local directional_modes = { "n", "v", "o" }
+local directional_modes = { "n", "x", "o" } -- x not v: v also covers select mode (snippet placeholders)
 -- Join and break lines
 	vim.keymap.set("n", "<leader>j", "J")
 	vim.keymap.set("n", "<leader>k", "i<CR><Esc>k$")
+	vim.keymap.set("n", "<C-p>", "i<M-e>")
 
 -- Mode fixes
 	vim.keymap.set("i", "<Space>","<Space><C-g>u",{noremap=true})
@@ -16,8 +17,8 @@ local directional_modes = { "n", "v", "o" }
 	end
 	vim.keymap.set("n", "<CR>",   open_line("o"), { expr = true })
 	vim.keymap.set("n", "<S-CR>", open_line("O"), { expr = true })
-	vim.keymap.set("v", "<CR>",   "<Esc>o<Esc>gv")
-	vim.keymap.set("v", "<S-CR>", "<Esc>O<Esc>gv")
+	vim.keymap.set("x", "<CR>",   "<Esc>o<Esc>gv")
+	vim.keymap.set("x", "<S-CR>", "<Esc>O<Esc>gv")
 
 -- On a blank line, i/a/A start inserting at the correct indent rather than column 0
 	-- "_ keeps the cleared line out of the clipboard; a count (3i...) falls through to the normal key
@@ -31,8 +32,8 @@ local directional_modes = { "n", "v", "o" }
 -- Move lines 
 	vim.keymap.set("n", "<M-j>", ":m .+1<CR>==") -- Move line down and re-indent
 	vim.keymap.set("n", "<M-k>", ":m .-2<CR>==") -- Move line up and re-indent
-	vim.keymap.set("v", "<M-j>", ":m '>+1<CR>gv=gv")     -- Move selection down and re-indent
-	vim.keymap.set("v", "<M-k>", ":m '<-2<CR>gv=gv")     -- Move selection up and re-indent
+	vim.keymap.set("x", "<M-j>", ":m '>+1<CR>gv=gv")     -- Move selection down and re-indent
+	vim.keymap.set("x", "<M-k>", ":m '<-2<CR>gv=gv")     -- Move selection up and re-indent
 
 	local duplicate = require("functions/duplicate")
 	vim.keymap.set("n", "<M-J>", duplicate.line_down) -- duplicate line down
@@ -57,15 +58,28 @@ local directional_modes = { "n", "v", "o" }
 	local toggle = require("functions/togglewrap")
 	vim.keymap.set("n", "<M-z>",toggle.togglewrap)
 
+-- Form Filling
+	vim.keymap.set("n", "<C-h>","<Cmd>Form edit<CR>", {desc = "Form edit"})
+	vim.keymap.set("n", "<leader>fn","<Cmd>Form new<CR>", {desc = "Form new"})
+	vim.keymap.set("n", "<leader>fe","<Cmd>Form edit<CR>", {desc = "Form edit"})
+	vim.keymap.set("n", "<leader>fE","<Cmd>Form edit-top<CR>", {desc = "Form edit-top"})
+	vim.keymap.set("n", "<leader>fd","<Cmd>Form duplicate<CR>", {desc = "Form duplicate"})
+	vim.keymap.set("n", "<leader>fN",":Form note ", {desc = "Form cortex note"})
+	vim.keymap.set("n", "<leader>fD",":Form duplicate-from ", {desc = "Form duplicate-from"})
+
 -- Window  and buffer navigation
-	require("functions/moveto")
+	local moveto = require("functions/moveto")
 	for i = 1, 9 do
 		vim.keymap.set("n", "<C-" .. i .. ">", i .. "<C-w>w", { desc = "Go to window " .. i })
+		vim.keymap.set("t", "<C-" .. i .. ">", "<C-\\><C-o>" .. i .. "<C-w>w", { desc = "Go to window " .. i })
 		vim.keymap.set("i", "<C-" .. i .. ">", "<Esc>" .. i .. "<C-w>w", { desc = "Go to window " .. i })
 		vim.keymap.set("n","<leader>m" .. i, function() moveBuffer(i) end)
+		vim.keymap.set("n", "g" .. i, function() moveto.definition_in(i) end, { desc = "LSP definition in window " .. i })
 	end
 	vim.keymap.set("n","ge",":bn<CR>")
 	vim.keymap.set("n","gE",":bp<CR>")
+	vim.keymap.set("n","<C-t>","<Cmd>terminal<CR>")
+	vim.keymap.set("n","<C-S-T>","<Cmd>vsp<CR><cmd> wincmd l<CR><Cmd>terminal<CR>")
 
 	local toggle = require("functions/headerview")
 	vim.keymap.set("n", "<M-h>", toggle.organize_cpp_split)
@@ -74,19 +88,20 @@ local directional_modes = { "n", "v", "o" }
 	vim.keymap.set("n","<M-O>",":AutoSession search<CR>")
 
 --Comments & folding
-	vim.keymap.set("i","<C-/>","<Esc>gcc]",{remap=true})
+	vim.keymap.set("i","<C-/>","<Esc>gcc",{remap=true})
 	vim.keymap.set("n","<C-/>","gcc",{remap=true})
-	vim.keymap.set("v","<C-/>","gcgv",{remap=true})
-	for i = 1, 9 do
-		vim.keymap.set('n', '<leader>f' .. i, function()
-			vim.cmd('normal! zM' .. i .. 'zr')
-			print("Fold level set to " .. i)
-		end, { desc = "Collapse to exactly fold level " .. i })
-	end
+	vim.keymap.set("x","<C-/>","gcgv",{remap=true})
+	-- for i = 1, 9 do
+	-- 	vim.keymap.set('n', '<leader>f' .. i, function()
+	-- 		vim.cmd('normal! zM' .. i .. 'zr')
+	-- 		print("Fold level set to " .. i)
+	-- 	end, { desc = "Collapse to exactly fold level " .. i })
+	-- end
  
  
 -- LSP
 	vim.keymap.set("n", "Q", function() vim.lsp.buf.hover() end, { desc = "Show LSP hover" })
+	vim.keymap.set({ "n", "i" }, "<M-s>", vim.lsp.buf.signature_help, { desc = "Show LSP signature help" })
 	vim.keymap.set("n","<C-e>",vim.diagnostic.open_float, {desc = "Show diagnostic float"})
 	vim.keymap.set("n","<M-f>",vim.lsp.buf.code_action,{desc="Fix via LSP code actions"})
 	vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "LSP Rename symbol" })

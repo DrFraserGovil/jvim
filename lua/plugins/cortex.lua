@@ -1,6 +1,6 @@
 return {
         {
-                dir = "~/Documents/Personal/cortex/editor/nvim",
+                dir = "~/Documents/Code/cortex/editor/nvim",
                 name = "cortex",
                 lazy = false, -- the .ctx filetype rule must exist before the first note opens
                 config = function()
@@ -16,4 +16,8 @@ return {
                         })
                 end,
         },
+		{ dir = "~/docs/Code/nvim-form", config = function() require("form").setup({
+			preview="none",
+
+		}) end }
 }

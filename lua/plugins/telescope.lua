@@ -4,7 +4,8 @@ return {
 		version = '*',
 		dependencies = {
 			'nvim-lua/plenary.nvim',
-			'nvim-telescope/telescope-fzf-native.nvim',
+			"nvim-telescope/telescope-ui-select.nvim",
+			{ 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' }, -- compiled C sorter; needs make + a C compiler
 			'folke/todo-comments.nvim', -- Ensure this is listed as a dependency
 		},
 		config = function()
@@ -39,6 +40,7 @@ return {
 							["<C-Space>"] = "close",
 							["q"] = "close" ,
 							["<CR>"] = select_one_or_multi,
+					["<Space>"] = { select_one_or_multi, type = "action", opts = { nowait = true } },
 							['<c-d>'] = require('telescope.actions').delete_buffer,
 						},
 					},
@@ -46,8 +48,14 @@ return {
 				pickers = {
 						buffers = { initial_mode = "normal",sort_mru= true,ignore_current_buffer=true},
 						git_status = { initial_mode = "normal"},
-				}
+						spell_suggest = { initial_mode = "normal", theme = "cursor" }, -- small popup at the word; <C-Space>/q closes
+				},
+				extensions = {
+					 ["ui-select"] = { require("telescope.themes").get_dropdown({initial_mode = "normal"}) },
+				},
 			})
+			pcall(telescope.load_extension, "fzf") -- pcall: falls back to the Lua sorter if the build hasn't run yet
+			telescope.load_extension("ui-select")
 
 			-- Keymaps
 			vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
@@ -55,6 +63,8 @@ return {
 			vim.keymap.set('n', '<leader>b', builtin.buffers, { desc = 'Telescope buffers' })
 			vim.keymap.set('n', '<leader>g', builtin.git_status, { desc = 'Telescope buffers' })
 			vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help tags' })
+			vim.keymap.set('n', 'z=', builtin.spell_suggest, { desc = 'Spelling suggestions (Telescope)' })
+			vim.keymap.set('n', '<leader>z', builtin.spell_suggest, { desc = 'Spelling suggestions (Telescope)' })
 
 		end,    },
 

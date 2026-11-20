@@ -51,7 +51,15 @@ require('lualine').setup({
         lualine_a = { 'mode' },
         lualine_b = { 'branch', 'diff', 'diagnostics' },
         lualine_c = { { 'filename', path = 1 } }, 
-        lualine_x = { 'encoding', 'fileformat', 'filetype' },
+        lualine_x = {
+            -- cmdheight=0 hides Vim's own "recording @x"; cmp also disables itself while recording
+            {
+                function() return "recording @" .. vim.fn.reg_recording() end,
+                cond = function() return vim.fn.reg_recording() ~= "" end,
+                color = { fg = "#ff9e64", gui = "bold" },
+            },
+            'encoding', 'fileformat', 'filetype',
+        },
         lualine_y = { 'progress' },
         lualine_z = { 'location' }
     },
@@ -70,6 +78,10 @@ color = { fg = '#bbbbbb' }
         lualine_z = {}
     }
 })
+			-- redraw immediately when recording starts/stops (scheduled: reg_recording() is still set during RecordingLeave)
+			vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+				callback = function() vim.schedule(function() require("lualine").refresh() end) end,
+			})
 		end,
 	}
 } 
