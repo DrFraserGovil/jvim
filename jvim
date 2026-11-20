@@ -74,11 +74,14 @@ if [ ! -S "$SOCK" ]; then
 
 	if [ "$VERBOSE" = true ]; then
 		echo "Launching new neovide instance at socket" $SOCKET	
-		echo -e "\tProject root set to" $cd_target
+		echo -e "\tProject root set to $cd_target"
 	fi
 
+	# the root reaches nvim as $JVIM_ROOT, so no path character (space, quote, backslash) can break the :cd
+	CD_CMD='execute "cd " . fnameescape($JVIM_ROOT)'
+
 	if [ "$USING_NEOVIDE" = true ]; then
-		nohup neovide --no-startup-message-capture -- --cmd "cd $cd_target" \
+		JVIM_ROOT="$cd_target" nohup neovide --no-startup-message-capture -- --cmd "$CD_CMD" \
 			--cmd "let &titlestring = 'NV $SOCKET - %f'" \
 			--cmd "set title" \
 			--listen "$SOCK" >/dev/null 2>&1 &
@@ -95,7 +98,7 @@ if [ ! -S "$SOCK" ]; then
 			sleep 0.1
 		done
 	else
-		nvim --cmd "cd $cd_target" \
+		JVIM_ROOT="$cd_target" nvim --cmd "$CD_CMD" \
 			--cmd "echo \"WARNING: Some keybindings may not function in terminal mode\"" \
 			--listen "$SOCK" \
 			"${args[@]}"
@@ -112,7 +115,8 @@ if [ ${#args[@]} -gt 0 ] && [ $SEND_SIGNAL = "true" ]; then
 	for file in "${args[@]}"; do
 		# 1. Force the server out of Terminal-Insert mode if it happens to be there
 		# 2. Execute our custom safe edit command
-		nvim --headless --server "$SOCK" --remote-expr "v:lua.vim.cmd(\"SafeEdit $file\")"	
+		escaped="${file//\'/\'\'}"
+		nvim --headless --server "$SOCK" --remote-expr "luaeval('vim.cmd.SafeEdit(_A)', '$escaped')"
 		if [ "$VERBOSE" = true ]; then
 			echo "$file" | awk -F/ '{out=""; for(i=1;i<NF;i++) if ($i!="") out=out"/"substr($i,1,1); print "\t" out"/"$NF}'
 		fi

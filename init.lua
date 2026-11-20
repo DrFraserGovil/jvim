@@ -1,8 +1,6 @@
 if vim.g.neovide then
 vim.g.neovide_ext_cmdline = false
 vim.g.neovide_ext_messages = false
-vim.g.encoding="utf-8"
-vim.g.fileencoding="utf-8"
 end
 vim.g.mapleader = " "
 
@@ -10,7 +8,7 @@ vim.g.mapleader = " "
 require("base")
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -28,6 +26,3 @@ require("lazy").setup({
   },
 })
 
-if vim.g.vscode then
-	require("vscode-hooks")
-end

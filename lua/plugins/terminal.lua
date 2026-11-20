@@ -9,14 +9,15 @@ return {
 			name="Terminal",
 			size = vim.o.columns * 0.4,	
 			shade_terminals = false,
+			-- always enter the terminal in terminal mode (start_in_insert, the default), rather than restoring the
+			-- mode it was left in. Also stops toggleterm's restore from cancelling termedit's return to terminal mode
+			persist_mode = false,
 			highlights = {
 				Normal = {
 				  guibg = "#2C001E", -- your custom dark background
 			  }
 		  },
 		})
-		vim.keymap.set("t", "<M-e>", "<M-e>", { desc = "Edit current fish command in editor" })
-		vim.opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,t:ver25-TermCursor"
 		local function sync_term_cursor(col_offset)
 		  local win = vim.api.nvim_get_current_win()
 		  local norm_pos = vim.api.nvim_win_get_cursor(win) -- { row (1-based), byte_col (0-based) }
@@ -94,6 +95,14 @@ end		vim.api.nvim_create_autocmd("TermOpen", {
       send_to_term("<C-e><C-u>", true)
     end, { buffer = ev.buf, desc = "Change entire fish command line" })
 
+    -- <C-p>: edit the current fish command in a popup (functions/termedit.lua; needs the fish half, see there)
+    vim.keymap.set("n", "<C-p>", function()
+      require("functions/termedit").request(ev.buf)
+    end, { buffer = ev.buf, desc = "Edit fish command in a popup" })
+    -- and from terminal mode: drop to normal mode, then the <C-p> above (remap, so it reaches that mapping).
+    -- Takes <C-p> from fish, where it was "previous history item" (<Up> does the same)
+    vim.keymap.set("t", "<C-p>", "<C-\\><C-n><C-p>", { buffer = ev.buf, remap = true, desc = "Edit fish command in a popup" })
+
 
 		  end,
 		})
@@ -112,14 +121,14 @@ end		vim.api.nvim_create_autocmd("TermOpen", {
 			end
 			-- If no terminal window is open, create one
 			vim.cmd("ToggleTerm")
-		end, { noremap = true, silent = true })
+		end, { noremap = true, silent = true, desc = "Go to the terminal, ready to type (opens one if there isn't one)" })
 
 		-- Jump AWAY from the terminal back to your editor window
 		vim.keymap.set("t", "<C-t>", function()
 			vim.cmd("stopinsert")
 			vim.cmd("wincmd p")
 		end
-		, { noremap = true, silent = true })
+		, { noremap = true, silent = true, desc = "Back from the terminal to the window you came from" })
 	end
 
 }

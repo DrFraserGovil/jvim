@@ -3,6 +3,9 @@ return {
 		-- sessions per project folder: saved on exit, restored when nvim starts with no file arguments
 		"rmagatti/auto-session",
 		lazy = false,
+		keys = {
+			{ "<M-O>", "<Cmd>AutoSession search<CR>", desc = "Sessions: search" },
+		},
 		init = function()
 			-- what a session keeps; no terminal buffers (they come back dead)
 			vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,localoptions"

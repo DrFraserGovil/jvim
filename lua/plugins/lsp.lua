@@ -76,6 +76,7 @@ return {
 					["<C-q>"] = cmp.mapping.abort()
 				}),
 				sources = cmp.config.sources({
+					{ name = "lazydev" }, -- require("...") module names in Lua files; only exists once lazydev has loaded
 					{ name = "nvim_lsp" },
 					{ name = "luasnip" },
 					{ name = "buffer" },
@@ -89,6 +90,39 @@ return {
 		"neovim/nvim-lspconfig",
 		dependencies = { "hrsh7th/cmp-nvim-lsp" }, -- Prevents the nil error
 		config = function()
+			-- every server advertises nvim-cmp's completion capabilities (snippets, resolve, etc.)
+			vim.lsp.config("*", {
+				capabilities = require("cmp_nvim_lsp").default_capabilities(),
+			})
+
+			-- Q is global, not buffer-local: Q's built-in meaning (replay the last macro) would silently edit
+			-- text in a buffer with no LSP, so it hovers if it can and otherwise just says why it can't
+			vim.keymap.set("n", "Q", function()
+				if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/hover" }) > 0 then
+					require("pretty_hover").hover() -- lazy loads pretty_hover on first require
+				else
+					vim.notify("Q: no attached LSP provides hover", vim.log.levels.INFO)
+				end
+			end, { desc = "LSP: hover" })
+
+			-- the other LSP keys are buffer-local, so they only exist where a server is attached
+			vim.api.nvim_create_autocmd("LspAttach", {
+				group = vim.api.nvim_create_augroup("jvim_lsp_keys", { clear = true }),
+				callback = function(args)
+					local function map(modes, lhs, rhs, desc)
+						vim.keymap.set(modes, lhs, rhs, { buffer = args.buf, desc = desc })
+					end
+					map({ "n", "i" }, "<M-s>", vim.lsp.buf.signature_help, "LSP: signature help")
+					map("n", "<C-e>", vim.diagnostic.open_float, "LSP: diagnostic float")
+					map("n", "<M-f>", vim.lsp.buf.code_action, "LSP: code actions")
+					map("n", "<leader>rn", vim.lsp.buf.rename, "LSP: rename symbol")
+					map("n", "<leader>=", function() vim.lsp.buf.format({ async = true }) end, "LSP: format file")
+					local moveto = require("functions/moveto")
+					for i = 1, 9 do
+						map("n", "g" .. i, function() moveto.definition_in(i) end, "LSP: definition in window " .. i)
+					end
+				end,
+			})
 
 			--- CPP/CLANGD
 
@@ -109,7 +143,6 @@ return {
 					"--header-insertion=never"
 				},
 				root_markers = { ".git", "compile_commands.json" },
-				capabilities = require("cmp_nvim_lsp").default_capabilities(),
 			})
 			vim.lsp.enable("clangd")
 
@@ -187,7 +220,21 @@ return {
 				}
 			})
 			vim.lsp.enable('esbonio')
+			-- Lua (mostly this config): nvim-lspconfig supplies the defaults; lazydev (below) teaches it the vim.* API
+			-- and the plugins' modules. Note it has a formatter: <leader>= in a Lua file reformats the whole file
+			vim.lsp.enable('lua_ls')
 		end,
+	},
+
+	{ -- lua_ls support for Neovim config: types for vim.*, and for plugins as they're require()d
+		"folke/lazydev.nvim",
+		ft = "lua",
+		opts = {
+			library = {
+				-- vim.uv types, only loaded when a file mentions vim.uv
+				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+			},
+		},
 	},
 
 }

@@ -61,7 +61,7 @@ return {
 			vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
 			vim.keymap.set('n', '<leader>fg', builtin.live_grep, { desc = 'Telescope live grep' })
 			vim.keymap.set('n', '<leader>b', builtin.buffers, { desc = 'Telescope buffers' })
-			vim.keymap.set('n', '<leader>g', builtin.git_status, { desc = 'Telescope buffers' })
+			vim.keymap.set('n', '<leader>g', builtin.git_status, { desc = 'Telescope git status' })
 			vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help tags' })
 			vim.keymap.set('n', 'z=', builtin.spell_suggest, { desc = 'Spelling suggestions (Telescope)' })
 			vim.keymap.set('n', '<leader>z', builtin.spell_suggest, { desc = 'Spelling suggestions (Telescope)' })
@@ -155,6 +155,10 @@ return {
 				vim.api.nvim_create_user_command("TodoTelescopeCustom", function()
 					todo_custom({})
 				end, {})
+				vim.api.nvim_create_user_command("Todo", function()
+					todo_custom({})
+					vim.cmd("stopinsert") -- open the list in normal mode, for moving about with j/k
+				end, { nargs = 0, desc = "Todo comments (Telescope)" })
 				require("telescope").load_extension("todo-comments") -- forces it to load & cache
 
 				local ext = require("telescope").extensions["todo-comments"]

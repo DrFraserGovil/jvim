@@ -1,0 +1,11 @@
+root = true
+
+# Read by Neovim (indentation) and by lua_ls's formatter (<leader>= in a Lua file)
+[*.lua]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+# keep ' or " as written
+quote_style = none
+# keep require "x" / require("x") as written
+call_arg_parentheses = keep

@@ -1,4 +1,7 @@
-moveBuffer = function(target_winnr)
+local M = {}
+
+-- Show the current buffer in window <target_winnr>, and step this window back to the previous buffer
+function M.move_buffer(target_winnr)
   local current_win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_get_current_buf()
   local target_win = vim.fn.win_getid(target_winnr)
@@ -8,8 +11,6 @@ moveBuffer = function(target_winnr)
   vim.api.nvim_set_current_win(current_win)
   vim.cmd("bprevious")
 end
-
-local M = {}
 
 -- Jump to the LSP definition of the symbol under the cursor, but show it in window <winnr>
 -- (the request is made from the current window; all results go to the quickfix list)

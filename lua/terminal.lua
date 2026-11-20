@@ -1,5 +1,0 @@
--- if vim.fn.executable("fish") == 1 then
---   vim.opt.shell = "fish"
--- end
---   vim.api.nvim_set_hl(0, "TermPaneBg", { bg = "#2C001E" })
---

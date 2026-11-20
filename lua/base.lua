@@ -1,13 +1,9 @@
 require("remaps") 		-- move around basic vim keybindings to new keys
 require("keybindings")		-- add in new keybindings
-require("terminal")		-- get the terminal working properly
 require("functions/localopen")  -- open files relative to the current file 
 require("functions/safeedit")	-- opens a buffer after moving to a non-terminal window
-require("functions/todo")	-- streamline dinterface for todo
 require("functions/definesource")	
 require("functions/moveline")
-require("functions/harpoontabs")
-require("functions/harpoon")
 require("functions/clearbuffers")
 require("functions/treesitter")
 -- env sourcing
@@ -36,6 +32,7 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
  
 --font and appearance
 vim.o.guifont = "CaskaydiaCove NFM:h11"
+vim.opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,t:ver25-TermCursor"
 vim.opt.expandtab=false
 vim.opt.shiftwidth=4
 vim.opt.tabstop=4

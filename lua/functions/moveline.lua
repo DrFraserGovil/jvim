@@ -1,7 +1,6 @@
 vim.api.nvim_create_user_command("M", function(opts)
 	local arg = opts.args
 	if not arg or arg == "" then return end
-	print(arg)
 	local sign, count_str = string.match(arg,"^([%+-]?)(%d+)$")
     local count = tonumber(count_str)
     
