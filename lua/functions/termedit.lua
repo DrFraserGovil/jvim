@@ -16,7 +16,7 @@ local KEY_SEND = "\27[9999~"  -- fish: send the command line to M.open()
 local KEY_PLACE = "\27[9998~" -- fish: replace the command line with the hand-off file
 local KEY_RUN = "\27[9997~"   -- fish: replace the command line with the hand-off file, then execute it
 
-local pending = nil -- the terminal that pressed <C-p>: { win, chan }
+local pending = nil           -- the terminal that pressed <C-p>: { win, chan }
 
 -- called by the <C-p> mapping in a terminal buffer: ask fish for its command line
 function M.request(buf)
@@ -104,8 +104,10 @@ function M.open(b64, file)
 		local function submit_keys(which)
 			return "<Esc><Cmd>lua require('functions/termedit')._submit." .. which .. "()<CR>"
 		end
-		vim.keymap.set({ "n", "i" }, "<CR>", submit_keys("run"), { buffer = buf, nowait = true, desc = "Run the command in the terminal" })
-		vim.keymap.set({ "n", "i" }, "<S-CR>", submit_keys("place"), { buffer = buf, nowait = true, desc = "Put the command on fish's command line" })
+		vim.keymap.set({ "n", "i" }, "<CR>", submit_keys("run"),
+			{ buffer = buf, nowait = true, desc = "Run the command in the terminal" })
+		vim.keymap.set({ "n", "i" }, "<S-CR>", submit_keys("place"),
+			{ buffer = buf, nowait = true, desc = "Put the command on fish's command line" })
 		map("n", "q", cancel, "Cancel")
 		map("n", "<Esc>", cancel, "Cancel")
 

@@ -4,7 +4,7 @@ return {
 		cmd = "Trouble",
 		keys = {
 			{ "<M-e>", "<Cmd>Trouble mixed toggle<CR>", desc = "Trouble: quickfix + diagnostics" },
-			{ "<M-t>", "<Cmd>Trouble todo toggle<CR>", desc = "Trouble: todo comments" },
+			{ "<M-t>", "<Cmd>Trouble todo toggle<CR>",  desc = "Trouble: todo comments" },
 		},
 		opts = {
 			focus = true,

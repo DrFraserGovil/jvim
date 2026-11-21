@@ -1,10 +1,10 @@
 return {
 
-	{ 	-- nice pictograms
+	{ -- nice pictograms
 		"onsails/lspkind.nvim",
 	},
 
-	{   -- lsp package manager
+	{ -- lsp package manager
 		"mason-org/mason.nvim",
 		opts = {}
 	},
@@ -21,18 +21,20 @@ return {
 				dependencies = { "rafamadriz/friendly-snippets" }, -- preset snippets for latex, cpp, python, rst, ...
 				config = function()
 					local ls = require("luasnip")
-					require("luasnip.loaders.from_vscode").lazy_load() -- friendly-snippets
+					require("luasnip.loaders.from_vscode").lazy_load()                             -- friendly-snippets
 					require("luasnip.loaders.from_lua").lazy_load({ paths = { vim.g.jvim_root .. "/snippets" } }) -- your own: <jvim repo>/snippets/<filetype>.lua
 					-- jump between a snippet's placeholders (Tab stays as cmp-confirm)
-					vim.keymap.set({ "i", "s" }, "<M-l>", function() if ls.jumpable(1) then ls.jump(1) end end, { desc = "Snippet: next placeholder" })
-					vim.keymap.set({ "i", "s" }, "<M-h>", function() if ls.jumpable(-1) then ls.jump(-1) end end, { desc = "Snippet: previous placeholder" })
+					vim.keymap.set({ "i", "s" }, "<M-l>", function() if ls.jumpable(1) then ls.jump(1) end end,
+						{ desc = "Snippet: next placeholder" })
+					vim.keymap.set({ "i", "s" }, "<M-h>", function() if ls.jumpable(-1) then ls.jump(-1) end end,
+						{ desc = "Snippet: previous placeholder" })
 				end,
 			},
 		},
 		config = function()
 			local cmp = require("cmp")
 			cmp.setup({
-				view = {entries = "custom", selection_order="near_cursor",},
+				view = { entries = "custom", selection_order = "near_cursor", },
 				window = {
 					completion = {
 						-- winhighlight = "Normal:Pmenu,FloatBorder:Pmenu,Search:None",
@@ -86,7 +88,7 @@ return {
 		end,
 	},
 
-	{ -- configuring the lsp
+	{                                        -- configuring the lsp
 		"neovim/nvim-lspconfig",
 		dependencies = { "hrsh7th/cmp-nvim-lsp" }, -- Prevents the nil error
 		config = function()
@@ -133,9 +135,9 @@ return {
 				end,
 			})
 			vim.lsp.config("clangd", {
-				cmd = { 
-					"clangd", 
-					"--compile-commands-dir=.build", 
+				cmd = {
+					"clangd",
+					"--compile-commands-dir=.build",
 					"--background-index",
 					-- Equivalent to Completion.ArgumentLists: FullPlaceholders
 					"--completion-style=detailed",
@@ -161,7 +163,7 @@ return {
 						auxDirectory = ".build",
 						build = {
 							executable = 'jfglatex',
-							args = { '-d','-x','%f' },
+							args = { '-d', '-x', '%f' },
 							onSave = true,
 							forwardSearchAfter = false,
 						},
@@ -238,4 +240,3 @@ return {
 	},
 
 }
-

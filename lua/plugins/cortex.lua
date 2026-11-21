@@ -11,7 +11,8 @@ return {
 			vim.api.nvim_create_autocmd("FileType", {
 				pattern = "cortex",
 				callback = function(args)
-					vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = args.buf, desc = "CorTeX: go to the linked note" })
+					vim.keymap.set("n", "gd", vim.lsp.buf.definition,
+						{ buffer = args.buf, desc = "CorTeX: go to the linked note" })
 				end,
 			})
 		end,
@@ -20,14 +21,14 @@ return {
 		dir = "~/docs/Code/nvim-form",
 		lazy = false,
 		keys = {
-			{ "<C-h>", "<Cmd>Form edit<CR>", desc = "Form edit" },
-			{ "<leader>fn", "<Cmd>Form new<CR>", desc = "Form new" },
-			{ "<leader>fe", "<Cmd>Form edit<CR>", desc = "Form edit" },
-			{ "<leader>fE", "<Cmd>Form edit-top<CR>", desc = "Form edit-top" },
+			{ "<C-h>",      "<Cmd>Form edit<CR>",      desc = "Form edit" },
+			{ "<leader>fn", "<Cmd>Form new<CR>",       desc = "Form new" },
+			{ "<leader>fe", "<Cmd>Form edit<CR>",      desc = "Form edit" },
+			{ "<leader>fE", "<Cmd>Form edit-top<CR>",  desc = "Form edit-top" },
 			{ "<leader>fd", "<Cmd>Form duplicate<CR>", desc = "Form duplicate" },
 			-- these two use ':' on purpose: they leave the command line open for you to type the argument
-			{ "<leader>fN", ":Form note ", desc = "Form cortex note" },
-			{ "<leader>fD", ":Form duplicate-from ", desc = "Form duplicate-from" },
+			{ "<leader>fN", ":Form note ",             desc = "Form cortex note" },
+			{ "<leader>fD", ":Form duplicate-from ",   desc = "Form duplicate-from" },
 		},
 		config = function()
 			require("form").setup({

@@ -76,26 +76,34 @@ local function tabline()
 	return s .. "%#TabLineFill#"
 end
 
+local function toggle_menu()
+	local harpoon = require("harpoon")
+	harpoon.ui:toggle_quick_menu(harpoon:list())
+end
+
+local keys = {
+	{ "<M-a>", toggle_add,  desc = "Harpoon: toggle this buffer in the list" },
+	{ "<M-l>", toggle_menu, desc = "Harpoon: toggle menu" },
+}
+-- <M-1>..<M-9>: one per slot, matching the [n] numbers in the tabline
+for i = 1, 9 do
+	table.insert(keys, { "<M-" .. i .. ">", function() smart_select(i) end, desc = "Harpoon: slot " .. i })
+end
+
 return {
 	{
 		"ThePrimeagen/harpoon",
 		branch = "harpoon2",
 		lazy = false, -- the tabline shows the list from startup
 		dependencies = { "nvim-lua/plenary.nvim" },
-		keys = {
-			{ "<M-a>", toggle_add, desc = "Harpoon: toggle this buffer in the list" },
-			{ "<M-l>", function() local harpoon = require("harpoon"); harpoon.ui:toggle_quick_menu(harpoon:list()) end, desc = "Harpoon: toggle menu" },
-			{ "<M-1>", function() smart_select(1) end, desc = "Harpoon: slot 1" },
-			{ "<M-2>", function() smart_select(2) end, desc = "Harpoon: slot 2" },
-			{ "<M-3>", function() smart_select(3) end, desc = "Harpoon: slot 3" },
-			{ "<M-4>", function() smart_select(4) end, desc = "Harpoon: slot 4" },
-		},
+		keys = keys,
 		config = function()
 			-- save_on_toggle: edits made in the quick menu are kept even when it's closed with <Esc>
 			require("harpoon"):setup({ settings = { save_on_toggle = true } })
 
 			vim.api.nvim_create_user_command("HarpoonRelease", clear, { nargs = 0, desc = "Harpoon: clear the list" })
-			vim.api.nvim_create_user_command("HarpoonToggle", toggle_add, { nargs = 0, desc = "Harpoon: toggle this buffer in the list" })
+			vim.api.nvim_create_user_command("HarpoonToggle", toggle_add,
+				{ nargs = 0, desc = "Harpoon: toggle this buffer in the list" })
 
 			vim.opt.showtabline = 2 -- always show the tabline
 			_G.get_harpoon_tabline = tabline -- the tabline option can only call a global

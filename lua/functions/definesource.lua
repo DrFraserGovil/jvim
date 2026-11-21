@@ -1,5 +1,3 @@
-
-
 local function apply_define_source()
 	-- Pure string substitution on the current line
 	local line = vim.api.nvim_get_current_line()
@@ -43,7 +41,7 @@ vim.api.nvim_create_user_command("DefineSource", function(cmd)
 	-- optional argument: jump to the first match before running the same logic
 	if cmd.args ~= "" then
 		local saved_pos = vim.api.nvim_win_get_cursor(0)
-		vim.fn.cursor(1, 1) -- search deterministically from the top of the buffer
+		vim.fn.cursor(1, 1)                  -- search deterministically from the top of the buffer
 		local pattern = vim.fn.escape(cmd.args, "\\/.*$^~[]")
 		local found = vim.fn.search(pattern, "cW") -- c: allow match at (1,1), W: don't wrap
 		if found == 0 then
@@ -55,7 +53,7 @@ vim.api.nvim_create_user_command("DefineSource", function(cmd)
 
 	apply_define_source()
 end, {
-	nargs = "*", 
-	complete= complete_symbols,
+	nargs = "*",
+	complete = complete_symbols,
 	desc = "Generate a stub definition for the .h declaration on the current line (or the first line matching <args>)",
 })
