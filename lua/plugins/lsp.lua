@@ -151,10 +151,34 @@ return {
 			-- LATEX
 			vim.lsp.config('texlab', {
 				on_attach = function(client, bufnr)
+					-- one group per buffer, cleared first, so a re-attach doesn't stack up duplicate autocmds
+					local group = vim.api.nvim_create_augroup("jvim_texlab_" .. bufnr, { clear = true })
 					vim.api.nvim_create_autocmd("BufWritePre", {
-						buffer = bufnr,
+						group = group,
+						buf = bufnr,
 						callback = function()
 							vim.lsp.buf.format({ bufnr = bufnr, id = client.id })
+						end,
+					})
+					-- Build on save, asked for by Neovim rather than texlab's build.onSave (off, below). On Linux texlab
+					-- watches the files itself and treats any change in its workspace as a save, so with onSave it tried to
+					-- "build" every .py/.lua saved while it was running. texlab still builds the main document when an
+					-- included file is saved. Status codes: 0 success, 1 error, 2 failure, 3 cancelled
+					vim.api.nvim_create_autocmd("BufWritePost", {
+						group = group,
+						buf = bufnr,
+						callback = function()
+							local params = {
+								textDocument = { uri = vim.uri.from_buf(bufnr) },
+								position = { line = 0, character = 0 }, -- only used for forward search, which is off
+							}
+							client:request("textDocument/build", params, function(err, result)
+								if err then
+									vim.notify("texlab build: " .. err.message, vim.log.levels.ERROR)
+								elseif result and (result.status == 1 or result.status == 2) then
+									vim.notify("texlab build failed (jfglatex)", vim.log.levels.WARN)
+								end
+							end, bufnr)
 						end,
 					})
 				end,
@@ -164,7 +188,7 @@ return {
 						build = {
 							executable = 'jfglatex',
 							args = { '-d', '-x', '%f' },
-							onSave = true,
+							onSave = false, -- Neovim asks for the build on save instead: see on_attach above
 							forwardSearchAfter = false,
 						},
 						chktex = {

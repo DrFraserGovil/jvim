@@ -58,7 +58,7 @@ function M.open(b64, file)
 
 		-- re-centre as lines are added or removed, so it grows equally up and down
 		vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
-			buffer = buf,
+			buf = buf,
 			callback = function()
 				if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_set_config(win, geometry()) end
 			end,
@@ -113,7 +113,7 @@ function M.open(b64, file)
 
 		-- leaving the popup any other way (window jump, mouse) cancels it
 		vim.api.nvim_create_autocmd("WinLeave", {
-			buffer = buf,
+			buf = buf,
 			once = true,
 			callback = function() vim.schedule(close) end,
 		})

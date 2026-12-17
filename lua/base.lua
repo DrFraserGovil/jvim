@@ -7,6 +7,13 @@ require("functions/moveline")
 require("functions/clearbuffers")
 require("functions/treesitter")
 -- env sourcing
+-- ~/Tools (jfglatex, jvim, cortex, ...) is only put on PATH by fish's config, so a Neovide started any other way (the
+-- desktop launcher, opening a file from the file manager) couldn't find them: texlab's jfglatex builds failed.
+-- Skipped when it's already there (started from fish), so PATH doesn't collect duplicates
+local tools = vim.fn.expand("~/Tools")
+if not vim.tbl_contains(vim.split(vim.env.PATH, ":", { plain = true }), tools) then
+	vim.env.PATH = tools .. ":" .. vim.env.PATH
+end
 vim.env.VIRTUAL_ENV = vim.fn.expand("~/pysphere")
 vim.env.PATH = vim.env.VIRTUAL_ENV .. "/bin:" .. vim.env.PATH
 
@@ -72,7 +79,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Briefly highlight yanked text",
 	group = vim.api.nvim_create_augroup("clear_highlight_yank", { clear = true }),
 	callback = function()
-		vim.hl.on_yank({
+		vim.hl.hl_op({
 			higroup = "IncSearch",
 			timeout = 150, -- ms duration
 		})

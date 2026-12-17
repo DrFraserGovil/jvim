@@ -86,7 +86,7 @@ for i = 1, 9 do
 	vim.keymap.set("n", "<C-" .. i .. ">", i .. "<C-w>w", { desc = "Go to window " .. i })
 	vim.keymap.set("t", "<C-" .. i .. ">", "<C-\\><C-o>" .. i .. "<C-w>w", { desc = "Go to window " .. i })
 	vim.keymap.set("i", "<C-" .. i .. ">", "<Esc>" .. i .. "<C-w>w", { desc = "Go to window " .. i })
-	vim.keymap.set("n", "<leader>m" .. i, function() moveBuffer(i) end, { desc = "Move buffer to window " .. i })
+	vim.keymap.set("n", "<leader>m" .. i, function() moveto.move_buffer(i) end, { desc = "Move buffer to window " .. i })
 end
 vim.keymap.set("n", "ge", "<Cmd>bn<CR>", { desc = "Next buffer" })
 vim.keymap.set("n", "gE", "<Cmd>bp<CR>", { desc = "Previous buffer" })
